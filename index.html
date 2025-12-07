@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sorry, I Love You ❤️</title>
+  <style>
+    :root{
+      --bg1:#ff9a9e; --bg2:#fad0c4; --card:#ffffffee; --accent:#ff6b6b;
+      --glass: rgba(255,255,255,0.18);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background: radial-gradient(circle at 10% 20%, var(--bg1), transparent 15%),
+                  radial-gradient(circle at 90% 80%, var(--bg2), transparent 20%),
+                  linear-gradient(135deg,#ffefba 0%, #ffffff 100%);
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+    .scene{position:relative; width:920px; max-width:94%; min-height:560px; border-radius:20px; padding:28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.25));
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12); overflow:hidden;
+      backdrop-filter: blur(6px);
+    }
+    header{display:flex; gap:16px; align-items:center}
+    .logo{width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#ff9ca3); display:flex; align-items:center; justify-content:center; color:white; font-weight:700; box-shadow: 0 6px 18px rgba(255,107,107,0.28);}
+    h1{font-size:28px; margin:0}
+    p.lead{margin:6px 0 0 0; color:#333; opacity:.85}
+
+    /* Card content */
+    .card{margin-top:22px; border-radius:16px; padding:28px; background:linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.55)); box-shadow: 0 8px 20px rgba(0,0,0,0.06); display:flex; gap:20px; align-items:center}
+    .left{flex:1}
+    .heart-wrap{width:220px; height:220px; position:relative; display:flex; align-items:center; justify-content:center}
+
+    /* Heart */
+    .heart{width:120px; height:120px; position:relative; transform:scale(1); transition:transform .35s cubic-bezier(.2,.9,.4,1);}
+    .heart:before,.heart:after{content:''; position:absolute; width:120px; height:120px; background:var(--accent); border-radius:60px 60px 0 0; top:0; left:0; transform-origin:50% 100%;}
+    .heart:before{transform: rotate(-45deg); left:30px}
+    .heart:after{transform: rotate(45deg);}
+    .heart.pulse{animation:beat 1s infinite}
+    @keyframes beat{0%{transform:scale(1)} 30%{transform:scale(1.14)} 60%{transform:scale(.96)} 100%{transform:scale(1)}}
+
+    /* message box */
+    .msg{padding:14px; border-radius:12px; background:var(--card); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6)}
+    .typing{font-size:18px; line-height:1.4; min-height:72px}
+
+    .controls{margin-top:14px; display:flex; gap:10px; align-items:center}
+    button{padding:10px 14px; border-radius:10px; border:0; cursor:pointer; font-weight:600}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),#ff8fab); color:white}
+    .btn-soft{background:transparent; color:var(--accent); border:1px solid rgba(255,107,107,0.12)}
+
+    /* floating small hearts */
+    .floating-heart{position:absolute; width:18px; height:18px; transform:rotate(45deg); background:var(--accent); left:20%; top:10%; opacity:0.9; border-radius:3px}
+    .floating-heart:before,.floating-heart:after{content:''; position:absolute; width:18px; height:18px; background:var(--accent); border-radius:50%}
+    .floating-heart:before{left:-9px; top:0}
+    .floating-heart:after{top:-9px; left:0}
+
+    /* bottom note */
+    footer.note{position:absolute; bottom:14px; left:24px; right:24px; text-align:center; font-size:13px; color:#333; opacity:.7}
+
+    /* responsive */
+    @media (max-width:760px){ .card{flex-direction:column; align-items:center} .left{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <header>
+      <div class="logo">❤</div>
+      <div>
+        <h1>মাঝে মাঝে ভালোবাসাই সবচেয়ে বড় ক্ষমা</h1>
+        <p class="lead">A little surprise — erase the anger and bring back the smile.</p>
+      </div>
+    </header>
+    <div class="card">
+      <div class="left">
+        <div class="msg">
+          <div class="typing" id="typing">Enter your name for starters — then I'll get started...</div>
+        </div>
+
+        <div class="controls">
+          <input id="nameInput" placeholder="Enter your name" style="padding:10px;border-radius:8px;border:1px solid #eee;flex:1" />
+          <button class="btn-primary" id="startBtn">START</button>
+          <button class="btn-soft" id="flowerBtn">Send a Flower(for u)</button>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+          <label style="font-size:13px;color:#555">Play the song </label>
+          <button id="musicBtn" class="btn-soft">Play / Pause</button>
+        </div>
+      </div>
+      <div class="heart-wrap">
+        <div class="heart" id="heart"></div>
+        <!-- small floating hearts for decoration -->
+        <div class="floating-heart" style="left:8%; top:8%; transform:scale(.8); opacity:.9"></div>
+        <div class="floating-heart" style="left:74%; top:20%; transform:scale(.6); opacity:.75"></div>
+      </div>
+    </div>
+
+    <footer class="note">This is for you If the anger does not subside quickly, continue again—  😄</footer>
+
+    <!-- Canvas for confetti -->
+    <canvas id="confettiCanvas" style="position:absolute; inset:0; pointer-events:none"></canvas>
+  </div>
+
+  <!-- Audio: replace AUDIO_SRC with a valid mp3 url if you want background music -->
+  <audio id="bgAudio" loop src="" preload="auto"></audio>
+ <audio id="bgAudio" loop>
+        <source src="love.mp3" type="audio/mpeg">
+    </audio>
+  <script>
+    // Simple typing message sequences
+    const sequences = [
+      (name)=> `Dear Devyani(My love)
+আমি জানি ভুল করে ফেলেছি।
+তুমি কষ্ট পেল -- আমি সত্যিই দুঃখিত।`,
+      (name)=> `তোমার হাসি ছাড়া আমার দিন নেই।
+দয়া করে আমাকে ক্ষমা করে দিও।`,
+      (name)=> `তুমি আমার সব — আমি তোমায় ভালবাসি।
+চলো আবার একসাথে হই। ❤️`,
+    ];
+
+    const typingEl = document.getElementById('typing');
+    const nameInput = document.getElementById('nameInput');
+    const startBtn = document.getElementById('startBtn');
+    const heart = document.getElementById('heart');
+    const flowerBtn = document.getElementById('flowerBtn');
+    const musicBtn = document.getElementById('musicBtn');
+    const bgAudio = document.getElementById('bgAudio');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas.getContext('2d');
+
+    // Resize canvas
+    function resizeCanvas(){ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight }
+    window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+    // typing effect
+    async function typeOut(text, speed=28){
+      typingEl.textContent = '';
+      for(let i=0;i<text.length;i++){
+        typingEl.textContent += text[i];
+        await new Promise(r=>setTimeout(r,speed));
+      }
+    }
+
+    async function playSequence(name){
+      heart.classList.add('pulse');
+      for(let i=0;i<sequences.length;i++){
+        await typeOut(sequences[i](name));
+        await new Promise(r=>setTimeout(r,900 + i*400));
+        // small heart pop
+        popHeart();
+      }
+      heart.classList.remove('pulse');
+      // final confetti
+      burstConfetti(120);
+    }
+
+    startBtn.addEventListener('click', ()=>{
+      const name = (nameInput.value || 'তুমি').trim();
+      if(!name){ nameInput.focus(); return }
+      playSequence(name);
+    });
+
+    // Heart pop animation
+    function popHeart(){
+      heart.style.transform='scale(1.28)';
+      setTimeout(()=>heart.style.transform='scale(1)',250);
+    }
+
+    // Flower button: a quick floating flower animation
+    flowerBtn.addEventListener('click', ()=>{
+      createFloatingFlower();
+      burstConfetti(30);
+    });
+
+    function createFloatingFlower(){
+      const f = document.createElement('div');
+      f.textContent = '🌸';
+      f.style.position='absolute';
+      const x = window.innerWidth*0.5 + (Math.random()-0.5)*200;
+      const y = window.innerHeight*0.6 + (Math.random()-0.5)*100;
+      f.style.left = x+'px'; f.style.top = y+'px';
+      f.style.fontSize='36px'; f.style.pointerEvents='none'; f.style.opacity='1';
+      document.body.appendChild(f);
+      const dx = (Math.random()-0.5)*120; const dy = -280 - Math.random()*80;
+      const dur = 2200 + Math.random()*1000;
+      const start = performance.now();
+      function anim(t){
+        const p = (t-start)/dur; if(p>1){ f.remove(); return }
+        f.style.left = x + dx*p + 'px';
+        f.style.top = y + dy*p + 'px';
+        f.style.opacity = String(1 - p);
+        requestAnimationFrame(anim);
+      }
+      requestAnimationFrame(anim);
+    }
+
+    // Simple confetti particles
+    const confetti = [];
+    function burstConfetti(count=80){
+      for(let i=0;i<count;i++){
+        confetti.push({
+          x: Math.random()*confettiCanvas.width,
+          y: Math.random()*confettiCanvas.height*0.4 + confettiCanvas.height*0.2,
+          vx:(Math.random()-0.5)*8, vy:(Math.random()*-6)-2,
+          size:4+Math.random()*8, rot:Math.random()*360, vr:Math.random()*10,
+          life:60+Math.random()*80, color: ['#ff6b6b','#ffd166','#ff8fab','#bdb2ff'][Math.floor(Math.random()*4)]
+        });
+      }
+    }
+    function confettiLoop(){
+      ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+      for(let i=confetti.length-1;i>=0;i--){
+        const p = confetti[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.rot += p.vr; p.life--;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+        ctx.restore();
+        if(p.life<=0 || p.y>confettiCanvas.height+60) confetti.splice(i,1);
+      }
+      requestAnimationFrame(confettiLoop);
+    }
+    confettiLoop();
+
+    // music control: by default no src; user may add own link
+    musicBtn.addEventListener('click', ()=>{
+      if(!bgAudio.src){
+        alert('গানের URL যোগ করতে হবে — HTML ফাইল এর <audio id="bgAudio" src="AUDIO_SRC"> এর AUDIO_SRC বদলে দিন (mp3 link)');
+        return;
+      }
+      if(bgAudio.paused) bgAudio.play(); else bgAudio.pause();
+    });
+
+    // small gentle start: if user presses Enter in input
+    nameInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') startBtn.click() });
+
+    // optional: remember name
+    const saved = localStorage.getItem('gf_name_v1');
+    if(saved) nameInput.value = saved;
+    startBtn.addEventListener('click', ()=>{ localStorage.setItem('gf_name_v1', nameInput.value) });
+
+    // Easter: click heart to pop
+    heart.addEventListener('click', ()=>{ popHeart(); burstConfetti(20); });
+
+    // Small animation on load: gentle hearts
+    setTimeout(()=>{ burstConfetti(10); }, 800);
+  </script>
+</body>
+</html>
